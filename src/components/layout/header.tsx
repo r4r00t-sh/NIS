@@ -37,6 +37,7 @@ export function Header() {
   const [hovered, setHovered] = useState("");
   const menuBtn = useRef<HTMLButtonElement>(null);
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
+  const [mobile, setMobile] = useState(false);
 
   const closeMenu = useCallback(() => {
     setOpen(false);
@@ -49,6 +50,14 @@ export function Header() {
   }, [pathname]);
 
   useEffect(() => {
+    const media = window.matchMedia("(max-width: 1023px)");
+    const update = () => setMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
     document.body.dataset.menuOpen = open ? "true" : "false";
     document.body.style.overflow = open ? "hidden" : "";
     return () => {
@@ -59,6 +68,7 @@ export function Header() {
 
   useEffect(() => {
     const onScroll = () => {
+      if (window.matchMedia("(max-width: 1023px)").matches) return;
       const scrollY = window.scrollY;
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       setProgress(Math.min(1, scrollY / max));
@@ -137,8 +147,9 @@ export function Header() {
   function toggleMenu() {
     const rect = menuBtn.current?.getBoundingClientRect();
     if (rect) {
-      const side = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--frame-side")) || 8;
-    const top = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--frame-top")) || 64;
+      const mobileLayout = window.matchMedia("(max-width: 1023px)").matches;
+    const side = mobileLayout ? 0 : Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--frame-side")) || 8;
+    const top = mobileLayout ? 0 : document.querySelector(".site-frame__top")?.getBoundingClientRect().height || 64;
     setOrigin({ x: rect.left + rect.width / 2 - side, y: rect.top + rect.height / 2 - top });
     }
     setOpen((value) => !value);
@@ -161,7 +172,7 @@ export function Header() {
             <FrameLogo />
           </div>
 
-          <div className="site-frame__tab">
+          {mobile ? null : <div className="site-frame__tab">
             <nav
               ref={pillRef}
               className="frame-pill"
@@ -209,10 +220,10 @@ export function Header() {
                 })}
               </LayoutGroup>
             </nav>
-          </div>
+          </div>}
 
           <div className="site-frame__cap site-frame__cap--right">
-            {siteConfig.status ? (
+            {!mobile && siteConfig.status ? (
               <div className="status-chip" tabIndex={0}>
                 <span className="status-chip__dot" aria-hidden="true" />
                 <LocalClock />
@@ -351,6 +362,21 @@ function TalkFrame({ hoverMotion }: { hoverMotion: boolean }) {
 function FrameLogo() {
   return (
     <>
+      <Link href="/" className="logo-fade frame-logo frame-logo--mark" aria-label="NIS home">
+        <span className="frame-logo__icon">
+          <LogoIcon size={30} />
+        </span>
+        <span className="frame-logo__wordmark-clip">
+          <Image
+            src="/brand/nis-logo-wordmark.png"
+            alt=""
+            width={324}
+            height={150}
+            priority
+            className="frame-logo__wordmark"
+          />
+        </span>
+      </Link>
       <Link href="/" className="logo-fade frame-logo frame-logo--mobile" aria-label="NIS home">
         <span className="inline-flex min-h-11 min-w-11 items-center justify-center">
           <LogoIcon size={32} />

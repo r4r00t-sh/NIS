@@ -5,6 +5,9 @@ import { siteConfig, whatsappHref } from "@/config/site";
 
 export function ActionDock({ hidden }: { hidden: boolean }) {
   const [keyboard, setKeyboard] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [ctaInView, setCtaInView] = useState(false);
+  const [artBlocking, setArtBlocking] = useState(true);
 
   useEffect(() => {
     const onFocus = () => {
@@ -21,10 +24,42 @@ export function ActionDock({ hidden }: { hidden: boolean }) {
     };
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 80);
+      const art = document.querySelector(".hero__art");
+      if (!art) {
+        setArtBlocking(false);
+        return;
+      }
+      const box = art.getBoundingClientRect();
+      const dockTop = window.innerHeight - 56 - 12;
+      setArtBlocking(box.bottom > dockTop && box.top < window.innerHeight);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    const cta = document.getElementById("contact");
+    if (!cta) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setCtaInView(Boolean(entry?.isIntersecting)),
+      { threshold: 0.12 },
+    );
+    observer.observe(cta);
+    return () => observer.disconnect();
+  }, []);
+
+  const concealed = hidden || keyboard || ctaInView || !scrolled || artBlocking;
+
   return (
-    <div className="action-dock" data-theme="dark" hidden={hidden || keyboard}>
-      <span className="frame-notch frame-notch--dock-left" aria-hidden="true" />
-      <span className="frame-notch frame-notch--dock-top" aria-hidden="true" />
+    <div className="action-dock" data-theme="dark" hidden={concealed}>
       <nav aria-label="Quick contact">
         <a href={`tel:${siteConfig.phoneTel}`} aria-label="Call">
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">

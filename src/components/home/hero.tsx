@@ -61,7 +61,7 @@ export function Hero() {
         <h1 className="hero__title">
           <span className="hero__line">Building technology</span>
           <span className="hero__line">
-            that <span className="hero__phrase"><span className="hero__keep">moves<SlabMark /></span><span className="sr-only"> </span>businesses</span>
+            that <span className="hero__phrase">moves<span className="hero__keep"><SlabMark /> businesses</span></span>
           </span>
           <span className="hero__line">
             <span className="mark">forward.</span>

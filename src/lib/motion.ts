@@ -17,6 +17,11 @@ export function applyMotionPreference(value: "on" | "off") {
 }
 
 export function frameOffset() {
+  const header = document.querySelector<HTMLElement>(".site-frame__top");
+  if (header) {
+    const height = header.getBoundingClientRect().height;
+    if (height > 0) return height;
+  }
   const raw = getComputedStyle(document.documentElement).getPropertyValue("--frame-top");
   const parsed = Number.parseFloat(raw);
   return Number.isFinite(parsed) ? parsed : 76;

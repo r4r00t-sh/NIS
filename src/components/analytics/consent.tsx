@@ -29,7 +29,7 @@ export function ConsentBanner() {
   return (
     <div
       data-theme="dark"
-      className="fixed left-[calc(var(--frame-side)+12px)] bottom-[calc(var(--frame-bottom)+var(--mobile-bar-h)+12px)] z-[40] max-w-sm rounded-2xl border border-line-dark bg-ink-950 p-4 text-text-on-dark shadow-lg md:bottom-[calc(var(--frame-bottom)+16px)] md:left-[calc(var(--frame-side)+16px)]"
+      className="consent-card fixed left-[calc(var(--frame-side)+12px)] bottom-[calc(var(--frame-bottom)+var(--mobile-bar-h)+12px)] z-[40] max-w-sm rounded-2xl border border-line-dark bg-ink-950 p-4 text-text-on-dark shadow-lg md:bottom-[calc(var(--frame-bottom)+16px)] md:left-[calc(var(--frame-side)+16px)]"
       role="dialog"
       aria-labelledby="cookie-title"
     >

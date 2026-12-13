@@ -7,6 +7,14 @@ function rootStyle(name: string, value: string) {
   document.documentElement.style.setProperty(name, value);
 }
 
+function viewportSize() {
+  const root = document.documentElement;
+  return {
+    width: root.clientWidth || window.innerWidth,
+    height: root.clientHeight || window.innerHeight,
+  };
+}
+
 function readMetrics(): FrameMetrics | null {
   const root = document.documentElement;
   const styles = getComputedStyle(root);
@@ -14,26 +22,25 @@ function readMetrics(): FrameMetrics | null {
     const value = Number.parseFloat(styles.getPropertyValue(name));
     return Number.isFinite(value) ? value : fallback;
   };
+  const mobile = window.matchMedia("(max-width: 1023px)").matches;
+  const header = document.querySelector<HTMLElement>(".site-frame__top");
+  const headerHeight = header?.getBoundingClientRect().height ?? 0;
   const tab = document.querySelector<HTMLElement>(".site-frame__tab");
-  const tabVisible = tab && getComputedStyle(tab).display !== "none";
+  const tabVisible = !mobile && tab && getComputedStyle(tab).display !== "none";
   const tabRect = tabVisible ? tab.getBoundingClientRect() : null;
   const motion = document.querySelector<HTMLElement>(".site-frame__motion");
-  const dock = document.querySelector<HTMLElement>(".action-dock");
   const notchEl =
-    motion && getComputedStyle(motion).display !== "none"
-      ? motion
-      : dock && getComputedStyle(dock).display !== "none" && !dock.hasAttribute("hidden")
-        ? dock
-        : null;
+    !mobile && motion && getComputedStyle(motion).display !== "none" ? motion : null;
   const notchRect = notchEl?.getBoundingClientRect();
+  const view = viewportSize();
 
   return {
-    width: window.innerWidth,
-    height: window.innerHeight,
-    side: num("--frame-side", 12),
-    bottom: num("--frame-bottom", 12),
-    top: num("--frame-top", 88),
-    radius: num("--frame-radius", 32),
+    width: view.width,
+    height: view.height,
+    side: num("--frame-side", mobile ? 8 : 12),
+    bottom: num("--frame-bottom", mobile ? 8 : 12),
+    top: headerHeight > 0 ? headerHeight : num("--frame-top", mobile ? 60 : 88),
+    radius: num("--frame-radius", mobile ? 24 : 32),
     notch: num("--notch-radius", 26),
     tabTop: num("--tab-inset", 14),
     tabRadius: num("--tab-radius", 26),
@@ -55,6 +62,11 @@ export function FrameShape() {
       if (!metrics) return;
       setSize({ w: metrics.width, h: metrics.height });
       setPath(framePath(metrics));
+      if (window.matchMedia("(max-width: 1023px)").matches) {
+        rootStyle("--frame-top", `${metrics.top}px`);
+      } else {
+        document.documentElement.style.removeProperty("--frame-top");
+      }
       if (metrics.tabLeft != null && metrics.tabRight != null) {
         rootStyle("--tab-left", `${metrics.tabLeft}px`);
         rootStyle("--tab-width", `${metrics.tabRight - metrics.tabLeft}px`);
@@ -68,20 +80,23 @@ export function FrameShape() {
     update();
     const observer = new ResizeObserver(update);
     observer.observe(document.documentElement);
+    const header = document.querySelector(".site-frame__top");
     const tab = document.querySelector(".site-frame__tab");
     const motion = document.querySelector(".site-frame__motion");
-    const dock = document.querySelector(".action-dock");
+    if (header) observer.observe(header);
     if (tab) observer.observe(tab);
     if (motion) observer.observe(motion);
-    if (dock) observer.observe(dock);
     window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, { passive: true });
-    const id = window.setInterval(update, 500);
+    window.visualViewport?.addEventListener("resize", update);
+    window.visualViewport?.addEventListener("scroll", update);
+    const media = window.matchMedia("(max-width: 1023px)");
+    media.addEventListener("change", update);
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update);
-      window.clearInterval(id);
+      window.visualViewport?.removeEventListener("resize", update);
+      window.visualViewport?.removeEventListener("scroll", update);
+      media.removeEventListener("change", update);
     };
   }, []);
 

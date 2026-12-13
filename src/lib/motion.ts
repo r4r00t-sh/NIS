@@ -72,12 +72,15 @@ export function useScrollExperience() {
     const media = window.matchMedia(
       "(min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference)",
     );
-    const update = () => setEnabled(media.matches && readMotionPreference() !== "off");
+    const touch = window.matchMedia("(hover: none), (pointer: coarse), (max-width: 1023px)");
+    const update = () => setEnabled(media.matches && !touch.matches && readMotionPreference() !== "off");
     update();
     media.addEventListener("change", update);
+    touch.addEventListener("change", update);
     window.addEventListener(MOTION_EVENT, update);
     return () => {
       media.removeEventListener("change", update);
+      touch.removeEventListener("change", update);
       window.removeEventListener(MOTION_EVENT, update);
     };
   }, []);

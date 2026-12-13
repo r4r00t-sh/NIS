@@ -62,11 +62,7 @@ export function FrameShape() {
       if (!metrics) return;
       setSize({ w: metrics.width, h: metrics.height });
       setPath(framePath(metrics));
-      if (window.matchMedia("(max-width: 1023px)").matches) {
-        rootStyle("--frame-top", `${metrics.top}px`);
-      } else {
-        document.documentElement.style.removeProperty("--frame-top");
-      }
+      document.documentElement.style.removeProperty("--frame-top");
       if (metrics.tabLeft != null && metrics.tabRight != null) {
         rootStyle("--tab-left", `${metrics.tabLeft}px`);
         rootStyle("--tab-width", `${metrics.tabRight - metrics.tabLeft}px`);

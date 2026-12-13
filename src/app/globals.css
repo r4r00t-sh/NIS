@@ -59,7 +59,8 @@
 
 @layer base {
   html {
-    background: var(--cream-50);
+    background: var(--ink-950);
+    overscroll-behavior-y: none;
   }
 
   html.lenis-on {
@@ -80,6 +81,7 @@
     margin: 0;
     min-height: 100dvh;
     background: var(--ink-950);
+    overscroll-behavior-y: none;
     color: var(--text-900);
     font-family: var(--font-sans);
     font-size: 16px;
@@ -1520,10 +1522,22 @@ html {
   align-items: stretch;
 }
 
+.frame-hole {
+  position: fixed;
+  top: var(--tab-inset);
+  right: var(--frame-side);
+  bottom: var(--frame-bottom);
+  left: var(--frame-side);
+  z-index: 40;
+  border-radius: var(--frame-radius);
+  box-shadow: 0 0 0 200vmax var(--ink-950);
+  pointer-events: none;
+}
+
 .frame-shape {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 41;
   display: block;
   width: 100%;
   height: 100%;
@@ -2731,7 +2745,7 @@ html[data-motion="off"] .frame-pill__ring-progress {
 @media (max-width: 1023px) {
   :root {
     --frame-side: 8px;
-    --frame-bottom: 8px;
+    --frame-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     --frame-radius: 24px;
     --frame-top: calc(60px + env(safe-area-inset-top, 0px));
     --header-h: var(--frame-top);
@@ -2743,10 +2757,29 @@ html[data-motion="off"] .frame-pill__ring-progress {
   }
 
   .site-frame__top {
-    height: var(--frame-top);
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: calc(60px + env(safe-area-inset-top, 0px));
     padding-top: env(safe-area-inset-top, 0px);
     box-sizing: border-box;
     align-items: center;
+    background: var(--ink-950);
+    pointer-events: auto;
+    z-index: 80;
+  }
+
+  .frame-hole {
+    top: var(--frame-top);
+    right: var(--frame-side);
+    bottom: var(--frame-bottom);
+    left: var(--frame-side);
+    border-radius: 24px;
+  }
+
+  .frame-shape {
+    display: none;
   }
 
   .site-frame__cap--left {
@@ -2918,6 +2951,7 @@ html[data-motion="off"] .frame-pill__ring-progress {
 
   .action-dock {
     position: fixed;
+    z-index: 50;
     right: 16px;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     left: auto;
@@ -2953,6 +2987,7 @@ html[data-motion="off"] .frame-pill__ring-progress {
   }
 
   .consent-card {
+    z-index: 45;
     bottom: calc(var(--dock-clearance) + 8px) !important;
   }
 

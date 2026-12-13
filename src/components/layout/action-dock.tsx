@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { siteConfig, whatsappHref } from "@/config/site";
 
 export function ActionDock({ hidden }: { hidden: boolean }) {
@@ -8,6 +9,11 @@ export function ActionDock({ hidden }: { hidden: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [ctaInView, setCtaInView] = useState(false);
   const [artBlocking, setArtBlocking] = useState(true);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const onFocus = () => {
@@ -58,7 +64,7 @@ export function ActionDock({ hidden }: { hidden: boolean }) {
 
   const concealed = hidden || keyboard || ctaInView || !scrolled || artBlocking;
 
-  return (
+  const dock = (
     <div className="action-dock" data-theme="dark" hidden={concealed}>
       <nav aria-label="Quick contact">
         <a href={`tel:${siteConfig.phoneTel}`} aria-label="Call">
@@ -79,4 +85,7 @@ export function ActionDock({ hidden }: { hidden: boolean }) {
       </nav>
     </div>
   );
+
+  if (!mounted) return dock;
+  return createPortal(dock, document.body);
 }

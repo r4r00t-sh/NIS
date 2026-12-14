@@ -1546,8 +1546,9 @@ html {
 
 .site-frame__top,
 .site-frame__motion,
+.site-frame__scroll,
 .action-dock {
-  z-index: 2;
+  z-index: 43;
 }
 
 .site-frame__cap {

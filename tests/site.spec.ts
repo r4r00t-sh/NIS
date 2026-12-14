@@ -58,6 +58,12 @@ test("logo is visible in header and footer", async ({ page }) => {
   await page.goto("/");
   const headerLogo = page.locator("header img[alt*='NIS']");
   await expect(headerLogo).toBeVisible();
+  const logoOnTop = await headerLogo.evaluate((img) => {
+    const box = img.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return Boolean(hit && (hit === img || img.contains(hit) || hit.closest(".frame-logo")));
+  });
+  expect(logoOnTop).toBe(true);
   await page.evaluate(() => window.scrollTo(0, 800));
   await expect(page.locator("header")).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));

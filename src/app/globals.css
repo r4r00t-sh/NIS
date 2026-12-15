@@ -117,6 +117,75 @@
     outline-offset: 2px;
   }
 
+  /* Brand scrollbar: ink track, pine thumb, lime hover */
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--pine-700) 72%, var(--ink-950)) var(--ink-950);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--pine-700) 65%, transparent) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--pine-700) 70%, var(--ink-950));
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--brand-lime) 55%, var(--pine-700));
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  html::-webkit-scrollbar-track {
+    background: var(--ink-950);
+  }
+
+  .theme-dark,
+  .site-menu,
+  [data-theme="dark"] {
+    scrollbar-color: color-mix(in srgb, var(--brand-lime) 28%, var(--pine-700)) color-mix(in srgb, var(--ink-950) 55%, transparent);
+  }
+
+  .theme-dark::-webkit-scrollbar-thumb,
+  .site-menu::-webkit-scrollbar-thumb,
+  [data-theme="dark"]::-webkit-scrollbar-thumb,
+  .theme-dark *::-webkit-scrollbar-thumb,
+  .site-menu *::-webkit-scrollbar-thumb,
+  [data-theme="dark"] *::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--pine-700) 55%, var(--line-dark));
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .theme-dark::-webkit-scrollbar-thumb:hover,
+  .site-menu::-webkit-scrollbar-thumb:hover,
+  [data-theme="dark"]::-webkit-scrollbar-thumb:hover,
+  .theme-dark *::-webkit-scrollbar-thumb:hover,
+  .site-menu *::-webkit-scrollbar-thumb:hover,
+  [data-theme="dark"] *::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--brand-lime) 42%, var(--pine-700));
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
   [data-theme="dark"] :focus-visible,
   .theme-dark :focus-visible {
     outline-color: var(--brand-lime);
